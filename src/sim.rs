@@ -56,6 +56,9 @@ pub struct SimConfig {
     /// BcbPqSession: the destination returns a small key-ack bundle when it learns a session key; the
     /// source carries the ciphertext on every bundle of that session until the ack arrives.
     pub pq_session_ack: bool,
+    /// Traffic model: every ground station sends only to the next station (src + 1) instead of a uniformly
+    /// random one, so each (source, destination) session holds many more bundles.
+    pub fixed_peer: bool,
 }
 
 impl SimConfig {
@@ -278,6 +281,9 @@ pub fn run(cfg: &SimConfig) -> Result<Metrics, String> {
             let mut dst = rng.below(plan.ground - 1);
             if dst >= src {
                 dst += 1;
+            }
+            if cfg.fixed_peer {
+                dst = (src + 1) % plan.ground; // the random draw above still happens, so the RNG stream is unchanged
             }
             let payload: Vec<u8> = (0..cfg.payload_bytes)
                 .map(|_| rng.next_u64() as u8)

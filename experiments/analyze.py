@@ -21,14 +21,17 @@ COLS = [
 
 
 def variant(r):
+    tail = "/fp" if r.get("traffic", "uniform") == "fixed_peer" else ""  # fixed-peer traffic model
     if r["mode"] != "BcbPqSession":
-        return r["mode"]
+        return r["mode"] + tail
+    ep = float(r.get("session_epoch_s") or 3600)
+    tail = (f"/e{ep / 3600:.0f}h" if ep != 3600 else "") + tail  # session length other than 1 h
     k = r.get("session_refresh_every", "0")
     ts = r.get("session_refresh_s", "0")
     return (f"BcbPqSession/r{r['session_redundancy']}" + (f"k{k}" if k not in ("", "0") else "")
             + (f"t{float(ts):.0f}" if ts not in ("", "0", "0.0", "0.000") and float(ts) > 0 else "")
             + ("u" if r.get("session_refresh_uplink", "0") == "1" else "")
-            + ("a" if r.get("session_ack", "0") == "1" else ""))
+            + ("a" if r.get("session_ack", "0") == "1" else "") + tail)
 
 
 def ci(xs):

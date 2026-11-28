@@ -34,6 +34,7 @@ fn sim_cfg(routing: Routing, mode: Mode, hours: f64) -> SimConfig {
         pq_session_refresh_s: 0.0,
         pq_session_refresh_uplink: false,
         pq_session_ack: false,
+        fixed_peer: false,
     }
 }
 
