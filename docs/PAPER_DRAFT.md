@@ -1,7 +1,8 @@
 # Amortising Post-Quantum Key Transport in Delay-Tolerant Satellite Networks
 
 *Working draft. Network metrics are SIMULATED and cryptographic CPU times are MEASURED
-(`results/20261128T120000Z/`: 1,560 runs = 156 configurations x 10 seeds, 12 h simulated each; its first
+(`results/20261128T150000Z/`: 4,080 runs, adding session length and traffic scenarios to
+`results/20261128T120000Z/`: 1,560 runs = 156 configurations x 10 seeds, 12 h simulated each; its first
 1,440 runs are `results/20261126T200000Z/` and the first 1,080 of those `results/20261125T141910Z/`, which the
 simulator reproduces exactly per seed). Sections marked
 **[TODO]** are not done.*
@@ -185,35 +186,72 @@ simulated, and its bytes are counted (ack bytes per data bundle).
 
 | ISL | load | routing | BcbPq: decrypted / bytes | acks (r1a): decrypted / bytes + ack bytes | best refresh: decrypted / bytes |
 |---|---|---|---|---|---|
-| off | 120 | CGR | 0.678 / 1,184 | 0.678 / 1,158 + 223 | t900: 0.677 / 262 |
-| on | 120 | CGR | 0.780 / 1,184 | 0.780 / 715 + 293 | t900: 0.780 / 262 |
-| off | 20 | CGR | 0.677 / 1,184 | 0.677 / 1,166 + 212 | t900: 0.676 / 668 |
-| off | 120 | Epidemic | 0.285 / 1,184 | 0.287 / 1,177 + 44 | t900: 0.358 / 262 |
-| on | 120 | Epidemic | 0.328 / 1,184 | 0.333 / 1,149 + 55 | t600: 0.373 / 320 |
-| off | 120 | FirstContact | 0.227 / 1,184 | 0.227 / 1,175 + 62 | r1u: 0.221 / 449 |
-| on | 120 | FirstContact | 0.336 / 1,184 | 0.335 / 1,007 + 129 | r1u: 0.326 / 449 |
-| off | 20 | FirstContact | 0.223 / 1,184 | 0.223 / 1,181 + 41 | r1u: 0.223 / 901 |
+| off | 120 | CGR | 0.678 / 1,184 | 0.678 / 1,158 + 2.7 | t900: 0.677 / 262 |
+| on | 120 | CGR | 0.780 / 1,184 | 0.780 / 715 + 3.0 | t900: 0.780 / 262 |
+| off | 20 | CGR | 0.677 / 1,184 | 0.677 / 1,166 + 15.0 | t900: 0.676 / 668 |
+| off | 120 | Epidemic | 0.285 / 1,184 | 0.287 / 1,177 + 1.5 | t900: 0.358 / 262 |
+| on | 120 | Epidemic | 0.328 / 1,184 | 0.333 / 1,149 + 1.9 | t600: 0.373 / 320 |
+| off | 120 | FirstContact | 0.227 / 1,184 | 0.227 / 1,175 + 2.0 | r1u: 0.221 / 449 |
+| on | 120 | FirstContact | 0.336 / 1,184 | 0.335 / 1,007 + 2.4 | r1u: 0.326 / 449 |
+| off | 20 | FirstContact | 0.223 / 1,184 | 0.223 / 1,181 + 8.3 | r1u: 0.223 / 901 |
 
 13. **Key acks restore decryptability but save almost no bytes.** r1a matches per-bundle BcbPq in every cell
     (within 0.005), but its security bytes per bundle stay at 1,007-1,181 without ISLs (715-1,181 overall) even
-    before counting the acks, and with the acks the total exceeds per-bundle in 8 of the 12 cells (e.g. 1,381 vs
-    1,184 for CGR at high load without ISLs). The ack returns only after a DTN round trip, by which time most of
-    the one-hour session has already been sent with the ciphertext. Savings appear only with ISLs, where round
-    trips are short (totals 1,008-1,180, best for CGR at high load: 1,008 vs 1,184), and stay far above the
-    refresh rules (262-449 bytes at high load).
+    before counting the acks. The acks themselves are cheap (1.5-16.8 bytes per data bundle), so the totals are
+    1,161-1,189 without ISLs, above per-bundle in one cell (1,189 vs 1,184, FirstContact at low load). The ack
+    returns only after a DTN round trip, by which time most of the one-hour session has already been sent with the
+    ciphertext. Savings appear only with ISLs, where round trips are short (totals 718-1,151, best for CGR at high
+    load: 718 vs 1,184), and stay far above the refresh rules (262-449 bytes at high load). *(Corrected: an earlier
+    version of this table listed the number of delivered acks as ack bytes.)*
 14. **Under epidemic routing, acks undo the amortisation gain.** Bundles are as large as per-bundle ones again, so
     decrypted delivery falls back to the per-bundle level (0.287 vs 0.285), below every refresh rule (0.358 for
     t = 900 s).
 
 So feedback-based key management does not pay at DTN round-trip times; open-loop refresh dominates it on bytes at
-equal or nearly equal decryptability. Acks could pay with sessions much longer than the round trip (an
-untested regime here, where the session is one hour).
+equal or nearly equal decryptability at one-hour sessions. Section 4b tests longer sessions.
 
 ![Decrypted delivery ratio for all thirteen security variants, by routing and load, with ISLs off (left) and on (right)](../results/20261128T120000Z/decrypted.png)
 
 *Figure 1. Bundles delivered and decrypted within their lifetime, over bundles generated (simulated; mean over 10
 seeds). Under CGR every refresh rule reaches the per-bundle BcbPq bar at high load, and t = 300-900 s and r1u also
 at low load; r1 and r3 stay below it at 120/h. Under FirstContact, r1u and r1t300 come closest to BcbPq.*
+
+## 4b. Session length and traffic model (results/20261128T150000Z)
+
+All of the above uses one-hour sessions and uniformly random destinations. We rerun the variants that depend on
+either (r1, r1t900, r1u, r1a, plus BcbPq under the new traffic) with 4 h and 12 h sessions, and with fixed-peer
+traffic, where every ground station sends only to the next station, so each session holds several times more
+bundles. 4,080 runs; the 1,560 one-hour uniform runs are carried over unchanged from the previous folder (the new options
+add no random draws when off). "Bytes" below are security bytes
+per bundle plus ack bytes per bundle; "equal decryptability" means within 0.005.
+
+| sessions | traffic | r1a cheaper than t900 at equal decryptability | r1a bytes | t900 bytes |
+|---|---|---|---|---|
+| 1 h | uniform | 0 of 12 cells | 718-1,189 | 262-668 |
+| 4 h | uniform | 2 of 12 | 349-1,109 | 247-642 |
+| 12 h | uniform | 5 of 12 | 210-957 | 244-637 |
+| 1 h / 4 h / 12 h | fixed peer | 0 of 12 at each length | 314-1,167 | 122-288 |
+
+15. **Acks start to pay once sessions are much longer than the round trip.** With 12 h sessions, r1a beats
+    t = 900 s on bytes at equal decryptability in 5 of 12 cells: CGR and epidemic routing at low load with and
+    without ISLs, and CGR at high load with ISLs. Example: ISLs on, 20 bundles/h, CGR: 226 vs 637 bytes, both at
+    0.775. r1a stays within 0.002 of per-bundle decryptability in every cell. Under FirstContact it remains
+    expensive (785-957 bytes at 12 h), because acks return slowly on random walks.
+16. **Time-based refresh barely depends on session length.** t = 900 s falls only from 668 to 637 bytes (low load)
+    and from 262 to 244 (high load) between 1 h and 12 h sessions, because the refresh timer, not the session end,
+    triggers most ciphertexts.
+17. **Longer sessions make plain r1 unsafer.** r1 drops to 90-108 bytes at 12 h (132-351 at 1 h), but the share
+    of generated bundles delivered yet never decrypted grows to at most 0.175 (0.115 at 1 h). Under FirstContact
+    without ISLs at low load, decrypted delivery falls from 0.151 to 0.088 while delivery stays at 0.223.
+18. **Fixed-peer traffic roughly halves the cost of refresh, and acks never win there.** t = 900 s costs 288 bytes
+    instead of 668 at low load and 123 instead of 262 at high load; r1u costs 494 instead of 901 and 176 instead
+    of 449. t = 900 s stays within 0.016 of per-bundle decryptability (0.010 with 4 h or 12 h sessions), and under
+    epidemic routing it beats per-bundle BcbPq by 0.019-0.068. With refresh this cheap, r1a (314-1,167 bytes)
+    loses in every cell at every session length.
+
+So the choice between open-loop refresh and feedback depends on the ratio of session length to DTN round trip, and
+on how many bundles a session holds. Refresh dominates for short sessions and concentrated traffic; acks overtake it
+only for long sessions with sparse traffic and predictable routing.
 
 ## 5. Security trade-off
 
@@ -224,8 +262,7 @@ There is still no sender authentication (ML-DSA via the COSE context is future w
 
 ## 6. Limitations
 
-Simplified orbits; no inter-shell links; static rates; CGR without volume accounting; 10 seeds; one session length
-(1 h); single network-wide PSK; placeholder COSE codepoints; the PartyU/V KDF detail differs between the two drafts.
+Simplified orbits; no inter-shell links; static rates; CGR without volume accounting; 10 seeds; session lengths of 1, 4 and 12 h only; two traffic models (uniform, fixed peer); single network-wide PSK; placeholder COSE codepoints; the PartyU/V KDF detail differs between the two drafts.
 
 ## References (verified; see docs/RESEARCH.md)
 
