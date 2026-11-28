@@ -26,6 +26,12 @@ because delivered bundles miss every key-carrying bundle of their session before
 ciphertext once 15 minutes have passed since it was last sent restores per-bundle decryptability under CGR at both
 loads (within 0.001) for 22-56 % of the per-bundle bytes. Under first-contact routing, re-carrying it whenever the
 source's uplink satellite changes comes within 0.010 of per-bundle decryptability at 38-76 % of the bytes.
+Closing the loop with destination key acknowledgements also restores decryptability, but with one-hour sessions
+it saves almost no bytes, because the ack returns only after a DTN round trip. With 12 h sessions, acks beat
+15-minute refresh on bytes in 5 of 12 cells (e.g. 226 vs 637 bytes at equal decryptability). When each station
+always sends to the same peer, refresh costs roughly half as much and acks never win. Whether open-loop refresh or
+feedback is the better choice therefore depends on the ratio of session length to DTN round trip, and on how many
+bundles a session carries.
 
 ## 1. Contribution and novelty status
 
@@ -33,7 +39,8 @@ source's uplink satellite changes comes within 0.010 of per-bundle decryptabilit
   measure it.
 - **Candidate contribution:** the amortisation/decryptability trade-off of post-quantum key transport in
   acknowledgement-free DTNs, quantified per routing regime, and refresh rules (count-, time- and uplink-based) that
-  close it. A literature search (2026-11-22 and 2026-11-27; queries and verdicts in docs/RESEARCH.md) found no
+  close it, compared with closed-loop key acknowledgements across session lengths and traffic models.
+  A literature search (2026-11-22 and 2026-11-27; queries and verdicts in docs/RESEARCH.md) found no
   prior work that reuses one KEM encapsulation across bundles or measures decryptability against DTN routing:
   - closest in topic: Detke et al. (WiSEE 2026) couple CGR route selection with *pre-provisioned symmetric* key
     scopes (no KEM, no key carried in bundles, no decryptability metric); BPKD (Würbs et al., SpaceOps 2025)
@@ -252,6 +259,12 @@ per bundle plus ack bytes per bundle; "equal decryptability" means within 0.005.
 So the choice between open-loop refresh and feedback depends on the ratio of session length to DTN round trip, and
 on how many bundles a session holds. Refresh dominates for short sessions and concentrated traffic; acks overtake it
 only for long sessions with sparse traffic and predictable routing.
+
+![Security plus ack bytes per bundle against session length, uniform and fixed-peer traffic](../results/20261128T150000Z/sessions.png)
+
+*Figure 2. Security plus ack bytes per bundle against session length, ISLs on, 20 bundles/GS/h, CGR (simulated;
+mean over 10 seeds; `experiments/plot_sessions.py`). Refresh costs barely change with session length; key acks
+fall below t = 900 s between 1 h and 4 h with uniform destinations, but not with fixed peers.*
 
 ## 5. Security trade-off
 
