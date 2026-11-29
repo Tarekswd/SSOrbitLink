@@ -72,7 +72,7 @@
 - Sun-synchronous inclination at 550-560 km: 97.59-97.63 degrees, computed from the J2 nodal-precession condition
   (J2 = 1.08263e-3, R = 6378.137 km). This justifies the 97.6-degree polar shell.
 
-## Input from PHOENIX-PQ (github.com/Tarekswd/PHOENIX-PQ, reviewed 2026-11-22)
+## Input from a sibling post-quantum project (reviewed 2026-11-22)
 - Adopted as next steps: its constant-time methodology. That means ctgrind (Valgrind memcheck with secret
   inputs marked undefined) and dudect fixed-vs-random tests with input preparation outside the timed region and
   a positive control. Its finding that WSL2 timing cannot detect the positive control means OrbitLink's

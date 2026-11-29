@@ -1,4 +1,4 @@
-# OrbitLink (SSOrbitLink)
+# OrbitLink
 
 A delay-tolerant networking (DTN) **simulator** for LEO satellite and ground-station networks. It uses real
 **BPv7 bundles** (RFC 9171) and real **BPSec** (RFC 9172, with the RFC 9173 default security contexts), and it
