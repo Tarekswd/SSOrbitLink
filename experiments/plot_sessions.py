@@ -33,7 +33,7 @@ def main(raw, out, isl="true", load="20", routing="Cgr"):
         ax.grid(alpha=0.3)
     axes[0].set_ylabel("security + ack bytes per bundle (simulated)")
     axes[1].legend(fontsize=8)
-    fig.suptitle(f"OrbitLink: ISL {'on' if isl == 'true' else 'off'}, {load} bundles/GS/h, {routing}")
+    fig.suptitle(f"ISL {'on' if isl == 'true' else 'off'}, {load} bundles/GS/h, {routing}")
     fig.tight_layout()
     fig.savefig(out, dpi=130)
     print(f"wrote {out}")

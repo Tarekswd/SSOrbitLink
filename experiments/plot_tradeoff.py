@@ -37,7 +37,7 @@ def main(raw, out, isl="false", load="120"):
         ax.set_xlabel("security + ack bytes per bundle")
         ax.grid(alpha=0.3)
     axes[0].set_ylabel("decrypted delivery ratio")
-    fig.suptitle(f"OrbitLink: bytes vs decryptability (simulated; ISL {'on' if isl == 'true' else 'off'}, {load}/GS/h, mean of seeds)")
+    fig.suptitle(f"bytes vs decryptability (simulated; ISL {'on' if isl == 'true' else 'off'}, {load}/GS/h, mean of seeds)")
     fig.tight_layout()
     fig.savefig(out, dpi=150)
     print(f"wrote {out}")

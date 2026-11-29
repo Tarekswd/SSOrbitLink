@@ -90,7 +90,7 @@ def main(raw, out):
         ax.grid(axis="y", alpha=0.3)
     axes[0].set_ylabel("delivered and decrypted within lifetime (simulated)")
     fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=6, fontsize=7)  # below the plots: covers no bars
-    fig.suptitle("OrbitLink: per-bundle vs session-amortised ML-KEM (COSE) key transport")
+    fig.suptitle("per-bundle vs session-amortised ML-KEM (COSE) key transport")
     fig.tight_layout(rect=(0, 0.12, 1, 1))
     fig.savefig(out / "decrypted.png", dpi=130)
     print(f"wrote {out / 'decrypted.png'}")
