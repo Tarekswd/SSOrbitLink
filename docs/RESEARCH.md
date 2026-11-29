@@ -125,5 +125,4 @@ undecryptable bundles under routing; "BPSec-MLS"; hybrid / amortised PQ MLS.
 
 Verdict: amortising post-quantum key-establishment cost is not new as an idea (MLS). Still uncovered: one-way KEM
 session reuse in bundles, decryptability as the cost metric, its dependence on DTN routing, refresh rules vs key
-acks. The SpaceSec paper's related work and contribution statement were revised to cite these works
-(papers/orbitlink-spacesec27/main_revised.pdf, to replace the submitted PDF before 6 Dec 2026).
+acks. The paper draft's related work and contribution statement should cite these works.
