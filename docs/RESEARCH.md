@@ -111,3 +111,19 @@ Burkhardt et al., arXiv 2206.00978 (Kyber key exchange with a nanosatellite); He
 
 Verdict: no prior work found for (a) or (b). The candidate contribution stands. Not covered: paywalled IEEE/ACM
 full texts beyond what the web index returned; non-English literature.
+
+## Novelty re-check (2026-11-29, after submission)
+
+Queries (web search): DTN KEM session-key reuse with acknowledgements; BPSec ML-KEM key establishment with
+undecryptable bundles under routing; "BPSec-MLS"; hybrid / amortised PQ MLS.
+
+| work | what it does | overlap |
+|---|---|---|
+| APQ-MLS, draft-ietf-mls-combiner-02 (Tian, Hale, Mularczyk, Alwen; datatracker text read) | runs a PQ and a traditional MLS session in parallel; PQ ("FULL") updates less often than traditional ("PARTIAL") ones, to amortise PQ KEM/signature cost | amortising PQ cost is known (group messaging) |
+| Greene & Hale, ePrint 2025/1881; Hale, Tian, Wang, SSR 2025 / ePrint 2026/034 (abstracts) | benchmark APQ-MLS: CPU, bytes, run time, memory over amortisation ratios 1:1-1:100 | no network or routing model, no decryptability |
+| Tian & Westland, BPSec-MLS, WiSEE 2025 / ePrint 2025/1701 (abstract; PDF blocked) + IETF 122 DTN slides (read) | MLS key agreement messages carried in BPSec; slides mention a "potential amortized design" for PQ updates; PoC timings on a laptop | MLS in BPSec; no routing / decryptability evaluation found |
+
+Verdict: amortising post-quantum key-establishment cost is not new as an idea (MLS). Still uncovered: one-way KEM
+session reuse in bundles, decryptability as the cost metric, its dependence on DTN routing, refresh rules vs key
+acks. The SpaceSec paper's related work and contribution statement were revised to cite these works
+(papers/orbitlink-spacesec27/main_revised.pdf, to replace the submitted PDF before 6 Dec 2026).
